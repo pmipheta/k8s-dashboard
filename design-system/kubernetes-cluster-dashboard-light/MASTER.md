@@ -6,9 +6,9 @@
 
 ---
 
-**Project:** Kubernetes Cluster Dashboard
-**Generated:** 2026-12-25 20:26:09
-**Category:** Smart Home/IoT Dashboard
+**Project:** Kubernetes Cluster Dashboard Light
+**Generated:** 2026-12-25 20:38:27
+**Category:** B2B Service
 **Token files:** `tokens.json` (W3C Design Tokens Community Group JSON).
 **CSS variables:** `tokens.css` (`:root` custom properties).
 Token files are master-level only; `--page` overrides do not emit tokens.
@@ -22,35 +22,35 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#1E293B` | `--color-primary` |
+| Primary | `#0F172A` | `--color-primary` |
 | On Primary | `#FFFFFF` | `--color-on-primary` |
 | Secondary | `#334155` | `--color-secondary` |
 | On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#22C55E` | `--color-accent` |
-| On Accent/CTA | `#0F172A` | `--color-on-accent` |
-| Background | `#0F172A` | `--color-background` |
-| Foreground | `#F8FAFC` | `--color-foreground` |
-| Card | `#1B2336` | `--color-card` |
-| Card Foreground | `#F8FAFC` | `--color-card-foreground` |
-| Muted | `#272F42` | `--color-muted` |
-| Muted Foreground | `#94A3B8` | `--color-muted-foreground` |
-| Border | `#475569` | `--color-border` |
-| Destructive | `#EF4444` | `--color-destructive` |
-| On Destructive | `#000000` | `--color-on-destructive` |
-| Ring | `#FFFFFF` | `--color-ring` |
+| Accent/CTA | `#0369A1` | `--color-accent` |
+| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
+| Background | `#F8FAFC` | `--color-background` |
+| Foreground | `#020617` | `--color-foreground` |
+| Card | `#FFFFFF` | `--color-card` |
+| Card Foreground | `#020617` | `--color-card-foreground` |
+| Muted | `#E8ECF1` | `--color-muted` |
+| Muted Foreground | `#475569` | `--color-muted-foreground` |
+| Border | `#E2E8F0` | `--color-border` |
+| Destructive | `#DC2626` | `--color-destructive` |
+| On Destructive | `#FFFFFF` | `--color-on-destructive` |
+| Ring | `#0F172A` | `--color-ring` |
 
-**Color Notes:** Dark tech + status green
+**Color Notes:** Professional navy + blue CTA
 
 ### Typography
 
-- **Heading Font:** Fira Code
-- **Body Font:** Fira Sans
-- **Mood:** dashboard, data, analytics, code, technical, precise
-- **Google Fonts:** [Fira Code + Fira Sans](https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap)
+- **Heading Font:** Inter
+- **Body Font:** Inter
+- **Mood:** minimal, clean, swiss, functional, neutral, professional
+- **Google Fonts:** [Inter + Inter](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap)
 
 **CSS Import:**
 ```css
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 ```
 
 ### Spacing Variables
@@ -85,8 +85,8 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 ```css
 /* Primary Button */
 .btn-primary {
-  background: #22C55E;
-  color: #0F172A;
+  background: #0369A1;
+  color: #FFFFFF;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
@@ -102,8 +102,8 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 /* Secondary Button */
 .btn-secondary {
   background: transparent;
-  color: #F8FAFC;
-  border: 2px solid #1E293B;
+  color: #0F172A;
+  border: 2px solid #0F172A;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
@@ -116,7 +116,7 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ```css
 .card {
-  background: #0F172A;
+  background: #F8FAFC;
   border-radius: 12px;
   padding: 24px;
   box-shadow: var(--shadow-md);
@@ -142,9 +142,9 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 }
 
 .input:focus {
-  border-color: #1E293B;
+  border-color: #0F172A;
   outline: none;
-  box-shadow: 0 0 0 3px #1E293B20;
+  box-shadow: 0 0 0 3px #0F172A20;
 }
 ```
 
@@ -170,13 +170,13 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ## Style Guidelines
 
-**Style:** Dark Mode (OLED)
+**Style:** Accessible & Ethical
 
-**Keywords:** Dark theme, low light, high contrast, deep black, midnight blue, eye-friendly, OLED, night mode, power efficient
+**Keywords:** Accessible, inclusive interface, high contrast, large text (16px+), keyboard navigation, screen reader friendly, accessibility standards aware, focus state, semantic
 
-**Best For:** Night-mode apps, coding platforms, entertainment, eye-strain prevention, OLED devices, low-light
+**Best For:** Government, healthcare, education, inclusive products, large audience, legal compliance, public
 
-**Key Effects:** Minimal glow (text-shadow: 0 0 10px), dark-to-light transitions, low white emission, high readability, visible focus
+**Key Effects:** Clear focus rings (3-4px), ARIA labels, skip links, responsive design, reduced motion, 44x44px touch targets
 
 ### Page Pattern
 
@@ -206,8 +206,9 @@ gsap.from(el, { opacity: 0, y: 12, duration: 0.35, ease: 'power1.out', scrollTri
 
 ## Anti-Patterns (Do NOT Use)
 
-- ❌ Slow updates
-- ❌ No automation
+- ❌ Playful design
+- ❌ Hidden credentials
+- ❌ AI purple/pink gradients
 
 ### Additional Forbidden Patterns
 

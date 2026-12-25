@@ -127,7 +127,15 @@ Captured with headless Chrome from `http://localhost:30080`.
 
 - After the ui-ux-pro-max redesign: 44 unit tests pass (`Ran 44 tests in 0.255s — OK`).
 - Docker image rebuilt, Deployment restarted: rollout successful; Pod `k8s-dashboard-ddf895599-plmbb` 1/1 Running.
-- New dark app-shell HTML confirmed over NodePort (sidebar, inline SVG icons, quick links, "Pods running" card present).
+- App-shell HTML confirmed over NodePort (sidebar, inline SVG icons, quick links, "Pods running" card present).
 - Screenshots refreshed (overview.png, pods.png, pod-detail.png) and events.png added.
 - Mobile: Playwright 390×844 viewport → window.innerWidth 390, document.documentElement.scrollWidth 390 on Overview and Pods (no horizontal scroll). Screenshots overview-mobile.png and pods-mobile.png added.
 - Contrast ratios of the new palette were calculated (all text pairs ≥ 4.5:1; see docs/ui-design.md).
+## 9. Light theme update (2026-12-25)
+
+- User rejected the dark theme; the UI was switched to the light design system (Accessible & Ethical style, blue accent #0369A1, Inter UI font, Fira Code for mono data).
+- After theme change: 44 unit tests pass (Ran 44 tests in 0.282s — OK).
+- Image rebuilt and Deployment restarted: rollout successful; new Pod `k8s-dashboard-57c7d764d4-q5fm5` 1/1 Running.
+- Screenshots recaptured in the light theme (overview.png, pods.png, pod-detail.png, events.png, overview-mobile.png, pods-mobile.png).
+- Playwright 390×844 viewport check again: innerWidth 390, scrollWidth 390 on Overview and Pods.
+- Contrast ratios for the light palette were calculated (all text pairs ≥ 4.5:1; see docs/ui-design.md).

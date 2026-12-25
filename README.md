@@ -41,7 +41,7 @@ Proof is recorded in [docs/verification.md](docs/verification.md).
 
 ## UI design
 
-The interface uses a dark operations-console design system generated with the **ui-ux-pro-max** skill: dark OLED palette, app-shell sidebar, Fira Code / Fira Sans, dense dashboard spacing and subtle motion. The design decisions, contrast checks and mobile verification are in [docs/ui-design.md](docs/ui-design.md); tokens live in [design-system/kubernetes-cluster-dashboard/MASTER.md](design-system/kubernetes-cluster-dashboard/MASTER.md).
+The interface uses a light operations-console design system generated with the **ui-ux-pro-max** skill: light slate background, white cards, blue accent, Inter UI type with Fira Code for monospace data, app-shell sidebar, dense dashboard spacing and subtle motion. The design decisions, contrast checks and mobile verification are in [docs/ui-design.md](docs/ui-design.md); tokens live in [design-system/kubernetes-cluster-dashboard-light/MASTER.md](design-system/kubernetes-cluster-dashboard-light/MASTER.md).
 
 ![Events](docs/screenshots/events.png)
 

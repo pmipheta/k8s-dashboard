@@ -1,49 +1,53 @@
-# UI design — Kubernetes Cluster Dashboard
+# UI design — Kubernetes Cluster Dashboard (light theme)
 
-Redesigned 2026-12-25 using the **ui-ux-pro-max** design skill (design-system search + focused UX checks).
+Updated 2026-12-25. The first redesign used a dark OLED palette; the user rejected the dark theme. The current UI is a **light** design system generated with the **ui-ux-pro-max** skill.
 
 ## 1. Product reading
 
-- **Product type:** internal DevOps / Kubernetes monitoring dashboard, used at a laptop (operator scanning cluster health).
+- **Product type:** internal DevOps / Kubernetes monitoring dashboard for a laptop operator.
 - **Primary jobs:** see cluster health at a glance, find unhealthy pods, read events.
-- **Style direction chosen by the search:** **Dark Mode (OLED)** — dark tech background, status green accent, high contrast.
+- **Style from the light-first search:** **Accessible & Ethical** — light supported, high contrast, keyboard navigation, semantic colors. Category: B2B Service.
 - **Layout pattern:** **App Shell** (sidebar + top filter bar + KPI strip + data tables + detail panels).
 - **Dials:** variance 5/10 (balanced), motion 3/10 (subtle), density 8/10 (dense dashboard).
 
-Design system generated into [design-system/kubernetes-cluster-dashboard/MASTER.md](../design-system/kubernetes-cluster-dashboard/MASTER.md) and tokens in [tokens.css](../design-system/kubernetes-cluster-dashboard/tokens.css).
+Design system generated into [design-system/kubernetes-cluster-dashboard-light/MASTER.md](../design-system/kubernetes-cluster-dashboard-light/MASTER.md); tokens in [tokens.css](../design-system/kubernetes-cluster-dashboard-light/tokens.css).
 
 ## 2. Design tokens
 
 | Role | Value | Used for |
 |---|---|---|
-| Background | `#0F172A` | page background |
-| Card | `#1B2336` | cards, tables, panels |
-| Foreground | `#F8FAFC` | headings and values |
-| Muted foreground | `#94A3B8` | labels, secondary text |
-| Border | `#475569` | inputs, visible borders |
-| Accent | `#22C55E` | active nav, healthy status, focus ring |
-| Destructive | `#EF4444` | failed state |
-| OK text | `#86EFAC` | running/succeeded badge text |
-| Warn text | `#FCD34D` | pending badge text |
-| Danger text | `#FCA5A5` | failed badge text |
-| Info text | `#7DD3FC` | neutral KPI icons |
+| Background | `#F8FAFC` | page background |
+| Card | `#FFFFFF` | cards, tables, panels, sidebar |
+| Foreground | `#020617` | headings and values |
+| Muted foreground | `#475569` | labels, secondary text |
+| Muted | `#E8ECF1` | icon tiles, chips, code blocks |
+| Border | `#E2E8F0` | separators, card outlines |
+| Accent | `#0369A1` | links, active nav, focus ring, primary button |
+| Destructive | `#DC2626` | failed state |
+| OK text | `#166534` on `#DCFCE7` | running / succeeded badge |
+| Warn text | `#92400E` on `#FEF3C7` | pending badge |
+| Danger text | `#991B1B` on `#FEE2E2` | failed badge |
+| Info text | `#075985` on `#E0F2FE` | neutral KPI icons |
 
-Typography: **Fira Code** for headings, values and monospace data; **Fira Sans** for body. Loaded from Google Fonts with system fallbacks and `display=swap`.
+Typography: **Inter** for UI (light design-system choice); **Fira Code** for monospace data — KPI numbers, pod names, images, ages, eyebrow labels. Loaded from Google Fonts with system fallbacks and `display=swap`.
 
-Spacing scale from the design system: 2 / 4 / 8 / 12 / 16 / 24 / 32 px. Radii: 8 px (controls), 12 px (cards/panels), 999 px (badges).
+Spacing: 2 / 4 / 8 / 12 / 16 / 24 / 32 px. Radii: 8 px (controls), 12 px (cards/panels), 999 px (badges). Shadows: soft `0 1px 2px rgba(15,23,42,.06)`.
 
 Contrast checks (WCAG ratio, calculated):
 
 | Pair | Ratio |
 |---|---|
-| Foreground on background | 17.06 : 1 |
-| Muted text on background | 6.96 : 1 |
-| Muted text on card | 6.11 : 1 |
-| Accent on background | 7.83 : 1 |
-| OK text on card | 11.16 : 1 |
-| Warn text on card | 10.87 : 1 |
-| Danger text on card | 8.26 : 1 |
-| Link on card | 8.69 : 1 |
+| Foreground on background | 19.28 : 1 |
+| Foreground on card | 20.17 : 1 |
+| Muted text on card | 7.58 : 1 |
+| Muted text on background | 7.24 : 1 |
+| Accent on card | 5.93 : 1 |
+| Accent on background | 5.67 : 1 |
+| OK text on OK background | 6.49 : 1 |
+| Warn text on warn background | 6.37 : 1 |
+| Danger text on danger background | 6.80 : 1 |
+| Info text on info background | 6.59 : 1 |
+| Active nav text on light blue | 8.24 : 1 |
 
 All normal text pairs exceed 4.5:1.
 
@@ -60,52 +64,55 @@ All normal text pairs exceed 4.5:1.
 +-----------+------------------------------------------------------+
 ```
 
-- Sidebar is sticky on desktop (236 px), contains the brand mark, four nav links with icons, and a local-cluster / read-only footer.
+- Sidebar is sticky on desktop (236 px), white with a soft border; brand mark, four nav links with icons, local-cluster / read-only footer.
+- Active nav item: light blue background + 2 px accent bar.
 - Topbar holds the namespace filter (visible label + select) and auto-refresh chip.
-- Content max width 1280 px, dense padding from the density 8 dial.
-- Breakpoints: 1080 px (cards 2 cols, quick links 1 col), 860 px (sidebar becomes a top bar), 560 px (smaller h1/value).
+- Content max width 1280 px with dense dashboard spacing.
+- Breakpoints: 1080 px (cards 2 cols, quick links 1 col), 860 px (sidebar becomes top bar), 560 px (smaller heading/value).
 
 ## 4. Components and states
 
-- **KPI cards:** small icon tile, uppercase label, monospace value, helper text. Tones: ok (green), warn (amber), danger (red), info (blue).
+- **KPI cards:** icon tile, uppercase label, monospace value, helper text. Tones: ok (green), warn (amber), danger (red), info (blue).
 - **Health pill** on Overview: "All systems look healthy" only when no pending/failed pods and all nodes are Ready; otherwise "Needs attention".
 - **Quick links:** Pods / Deployments / Events cards with icon and chevron.
-- **Status badges:** colored text plus a dot and text (never color alone). Waiting reasons such as CrashLoopBackOff use the bad style.
-- **Tables:** compact rows, sticky-style header labels, hover tint, monospace numbers/names, horizontal scroll wrapper on small screens.
-- **Panels on Pod detail:** Labels (chips), Containers, Conditions, Recent events.
+- **Status badges:** colored text + dot + text (never color alone). Waiting reasons such as CrashLoopBackOff use the bad style.
+- **Tables:** compact rows, uppercase header labels, hover tint, monospace numbers/names, horizontal scroll wrapper on small screens.
+- **Pod detail panels:** Labels (chips), Containers, Conditions, Recent events.
 - **Error page:** red left border, message, log command, back link.
 - **Empty states:** dashed-border message with icon.
 
 ## 5. Accessibility and motion
 
 - Skip link to `#main-content`; `main` has `tabindex="-1"`.
-- `:focus-visible` ring: 2 px accent outline, 2 px offset, on links, selects, buttons and programmatic focus targets.
+- `:focus-visible` ring: 2 px accent outline with 2 px offset.
 - `aria-current="page"` on the active nav link; decorative SVG icons are `aria-hidden="true"`.
 - Native `<label for="namespace">` for the select; native select and button controls keep keyboard support.
 - `prefers-reduced-motion: reduce` disables all transitions and animations.
 - Hover only changes color/border (no layout-shift transforms); transitions 150–180 ms.
 - Badges combine text + color + dot; no meaning depends on color alone.
-- Fonts use `display=swap`; no images are used in the UI.
+- Fonts use `display=swap`; no images in the UI.
+- Select border `#94A3B8` and strong borders give clear control edges on white.
 
 ## 6. Mobile check
 
-Verified with Playwright at a 390 × 844 viewport:
+Verified with Playwright at 390 × 844:
 
 - Overview: `window.innerWidth = 390`, `document.documentElement.scrollWidth = 390`
-- Pods: same values (no horizontal page scroll)
+- Pods: same (no horizontal page scroll)
 
 Screenshots: [overview-mobile.png](screenshots/overview-mobile.png), [pods-mobile.png](screenshots/pods-mobile.png).
 
-## 7. What changed from the first version
+## 7. What changed from the dark version
 
-- Flat light page → dark OLED app shell with sidebar navigation and active state.
-- Text-only cards → icon KPI cards with tone colors and tabular monospace numbers.
-- Plain table → styled data tables with badges, hover, monospace identifiers.
-- New: health status pill, quick links, skip link, visible focus ring, reduced-motion support, mobile layout.
-- Inline SVG icon set (Lucide-style) instead of no icons; no emoji used.
+- Replaced the dark OLED palette with the light design-system palette: `#F8FAFC` background, white cards, `#020617` text.
+- Accent switched from green to the light design system's blue `#0369A1`; green/amber/red are kept as semantic status colors.
+- Typography: **Inter** for UI (light design-system choice), **Fira Code** for monospace data.
+- Sidebar is white; active nav is light blue with the accent bar; links, focus ring, chips, badges and error page all re-tokenised for light surfaces.
+- Structure from the earlier redesign is unchanged: app-shell sidebar, KPI cards with icons, health pill, quick links, data tables, accessibility and reduced-motion support.
 
 ## 8. Verification
 
-- 44 unit tests still pass after the redesign.
-- Docker image rebuilt, Deployment restarted, rollout successful.
-- Screenshots refreshed: overview.png, pods.png, pod-detail.png, events.png, overview-mobile.png, pods-mobile.png.
+- 44 unit tests pass after the theme change.
+- Image rebuilt and Deployment restarted (rollout successful; new Pod).
+- Screenshots recaptured in the light theme: overview.png, pods.png, pod-detail.png, events.png, overview-mobile.png, pods-mobile.png.
+- Mobile Playwright check: innerWidth 390 and scrollWidth 390 on Overview and Pods.

@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Pods · Kubernetes Dashboard{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Pods</h1>
-  <p class="muted">{{ pods|length }} pod(s) · {{ selected_namespace or "all namespaces" }}</p>
+  <div>
+    <p class="eyebrow">Workloads</p>
+    <h1>Pods</h1>
+    <p class="lede">{{ pods|length }} pod(s) in <strong>{{ selected_namespace or "all namespaces" }}</strong></p>
+  </div>
 </div>
 {% if pods %}
 <div class="table-wrap">
@@ -14,10 +18,10 @@
   <tbody>
     {% for pod in pods %}
     <tr>
-      <td><a href="/pods/{{ pod.namespace }}/{{ pod.name }}">{{ pod.name }}</a><div class="muted small">{{ pod.namespace }}</div></td>
+      <td><a class="pod-link" href="/pods/{{ pod.namespace }}/{{ pod.name }}">{{ pod.name }}</a><div class="muted small">{{ pod.namespace }}</div></td>
       <td><span class="badge {{ 'ok' if pod.status in ['Running', 'Succeeded'] else ('warn' if pod.status in ['Pending', 'ContainerCreating', 'PodInitializing'] else 'bad') }}">{{ pod.status }}</span></td>
-      <td>{{ pod.ready }}</td>
-      <td>{{ pod.restarts }}</td>
+      <td class="num">{{ pod.ready }}</td>
+      <td class="num">{{ pod.restarts }}</td>
       <td>{{ pod.age }}</td>
       <td>{{ pod.node }}</td>
       <td class="mono">{{ pod.image }}</td>
@@ -27,6 +31,6 @@
 </table>
 </div>
 {% else %}
-<p class="empty">No pods found.</p>
+<p class="empty">{{ icon('box', 16) }} No pods found.</p>
 {% endif %}
 {% endblock %}

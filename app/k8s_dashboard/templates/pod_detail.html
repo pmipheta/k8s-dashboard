@@ -1,12 +1,16 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}{{ pod.summary.name }} · Kubernetes Dashboard{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="/pods?namespace={{ pod.summary.namespace | urlencode }}">← Back to pods</a></p>
+<p class="breadcrumb"><a href="/pods?namespace={{ pod.summary.namespace | urlencode }}">{{ icon('arrow-left', 14) }} Back to pods</a></p>
 <div class="page-head">
-  <h1>{{ pod.summary.name }}
-    <span class="badge {{ 'ok' if pod.summary.status in ['Running', 'Succeeded'] else ('warn' if pod.summary.status in ['Pending', 'ContainerCreating', 'PodInitializing'] else 'bad') }}">{{ pod.summary.status }}</span>
-  </h1>
-  <p class="muted">{{ pod.summary.namespace }} · node {{ pod.summary.node }} · age {{ pod.summary.age }} · restarts {{ pod.summary.restarts }} · ready {{ pod.summary.ready }}</p>
+  <div>
+    <p class="eyebrow">{{ pod.summary.namespace }} / pod</p>
+    <h1>{{ pod.summary.name }}
+      <span class="badge {{ 'ok' if pod.summary.status in ['Running', 'Succeeded'] else ('warn' if pod.summary.status in ['Pending', 'ContainerCreating', 'PodInitializing'] else 'bad') }}">{{ pod.summary.status }}</span>
+    </h1>
+    <p class="lede">node {{ pod.summary.node }} · age {{ pod.summary.age }} · restarts {{ pod.summary.restarts }} · ready {{ pod.summary.ready }}</p>
+  </div>
 </div>
 
 <section class="panel">
@@ -23,7 +27,7 @@
 <section class="panel">
   <h2>Containers</h2>
   {% if pod.containers %}
-  <div class="table-wrap">
+  <div class="table-wrap table-wrap--flush">
   <table>
     <thead><tr><th>Name</th><th>Image</th><th>Ready</th><th>Restarts</th><th>State</th></tr></thead>
     <tbody>
@@ -32,7 +36,7 @@
         <td>{{ container.name }}</td>
         <td class="mono">{{ container.image }}</td>
         <td>{{ 'yes' if container.ready else 'no' }}</td>
-        <td>{{ container.restarts }}</td>
+        <td class="num">{{ container.restarts }}</td>
         <td>{{ container.state }}</td>
       </tr>
       {% endfor %}
@@ -47,7 +51,7 @@
 <section class="panel">
   <h2>Conditions</h2>
   {% if pod.conditions %}
-  <div class="table-wrap">
+  <div class="table-wrap table-wrap--flush">
   <table>
     <thead><tr><th>Type</th><th>Status</th></tr></thead>
     <tbody>
@@ -65,7 +69,7 @@
 <section class="panel">
   <h2>Recent events</h2>
   {% if pod.events %}
-  <div class="table-wrap">
+  <div class="table-wrap table-wrap--flush">
   <table>
     <thead><tr><th>Type</th><th>Reason</th><th>Message</th><th>Count</th><th>Age</th></tr></thead>
     <tbody>
@@ -74,7 +78,7 @@
         <td><span class="badge {{ 'bad' if event.type == 'Warning' else 'ok' }}">{{ event.type }}</span></td>
         <td>{{ event.reason }}</td>
         <td class="msg">{{ event.message }}</td>
-        <td>{{ event.count }}</td>
+        <td class="num">{{ event.count }}</td>
         <td>{{ event.age }}</td>
       </tr>
       {% endfor %}

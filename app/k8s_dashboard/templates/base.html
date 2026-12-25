@@ -7,32 +7,56 @@
   <meta http-equiv="refresh" content="{{ auto_refresh_seconds }}">
   {% endif %}
   <title>{% block title %}Kubernetes Dashboard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% from "_icons.html" import icon %}
+  {% set path = request.url.path %}
   {% set ns_query = ("?namespace=" ~ (selected_namespace | urlencode)) if selected_namespace else "" %}
-  <header class="topbar">
-    <a class="brand" href="/">Kubernetes Dashboard</a>
-    <nav aria-label="Main">
-      <a href="/{{ ns_query }}">Overview</a>
-      <a href="/pods{{ ns_query }}">Pods</a>
-      <a href="/deployments{{ ns_query }}">Deployments</a>
-      <a href="/events{{ ns_query }}">Events</a>
-    </nav>
-    <form class="ns-form" method="get">
-      <label for="namespace">Namespace</label>
-      <select id="namespace" name="namespace" onchange="this.form.submit()">
-        <option value="" {% if not selected_namespace %}selected{% endif %}>All namespaces</option>
-        {% for ns in namespaces %}
-        <option value="{{ ns }}" {% if ns == selected_namespace %}selected{% endif %}>{{ ns }}</option>
-        {% endfor %}
-      </select>
-      <noscript><button type="submit">Go</button></noscript>
-    </form>
-  </header>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
-  <footer>Read-only view · auto-refresh {{ auto_refresh_seconds }}s</footer>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">{{ icon('hexagon', 22) }}</span>
+        <span class="brand-text">Kubernetes<span>Dashboard</span></span>
+      </a>
+      <p class="brand-sub">Read-only cluster view</p>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link {{ 'active' if path == '/' }}" href="/{{ ns_query }}" {% if path == '/' %}aria-current="page"{% endif %}>{{ icon('grid', 18) }}<span>Overview</span></a>
+        <a class="nav-link {{ 'active' if path == '/pods' or path.startswith('/pods/') }}" href="/pods{{ ns_query }}" {% if path == '/pods' or path.startswith('/pods/') %}aria-current="page"{% endif %}>{{ icon('box', 18) }}<span>Pods</span></a>
+        <a class="nav-link {{ 'active' if path == '/deployments' }}" href="/deployments{{ ns_query }}" {% if path == '/deployments' %}aria-current="page"{% endif %}>{{ icon('layers', 18) }}<span>Deployments</span></a>
+        <a class="nav-link {{ 'active' if path == '/events' }}" href="/events{{ ns_query }}" {% if path == '/events' %}aria-current="page"{% endif %}>{{ icon('activity', 18) }}<span>Events</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Local cluster</span>
+        <span class="pill-ro">Read-only</span>
+      </div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <form class="ns-form" method="get">
+          <label for="namespace">Namespace</label>
+          <select id="namespace" name="namespace" onchange="this.form.submit()">
+            <option value="" {% if not selected_namespace %}selected{% endif %}>All namespaces</option>
+            {% for ns in namespaces %}
+            <option value="{{ ns }}" {% if ns == selected_namespace %}selected{% endif %}>{{ ns }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button class="btn" type="submit">Apply</button></noscript>
+        </form>
+        <div class="topbar-meta">
+          <span class="refresh-chip">{{ icon('refresh', 14) }} Auto-refresh {{ auto_refresh_seconds }}s</span>
+        </div>
+      </header>
+      <main id="main-content" class="content" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="footer">Kubernetes Cluster Dashboard · read-only · auto-refresh {{ auto_refresh_seconds }}s</footer>
+    </div>
+  </div>
 </body>
 </html>

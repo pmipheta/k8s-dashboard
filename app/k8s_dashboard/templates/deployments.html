@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Deployments · Kubernetes Dashboard{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Deployments</h1>
-  <p class="muted">{{ deployments|length }} deployment(s) · {{ selected_namespace or "all namespaces" }}</p>
+  <div>
+    <p class="eyebrow">Workloads</p>
+    <h1>Deployments</h1>
+    <p class="lede">{{ deployments|length }} deployment(s) in <strong>{{ selected_namespace or "all namespaces" }}</strong></p>
+  </div>
 </div>
 {% if deployments %}
 <div class="table-wrap">
@@ -15,8 +19,8 @@
     {% for deployment in deployments %}
     <tr>
       <td><strong>{{ deployment.name }}</strong><div class="muted small">{{ deployment.namespace }}</div></td>
-      <td>{{ deployment.ready }}/{{ deployment.desired }}</td>
-      <td>{{ deployment.available }}</td>
+      <td class="num">{{ deployment.ready }}/{{ deployment.desired }}</td>
+      <td class="num">{{ deployment.available }}</td>
       <td class="mono">{{ deployment.image }}</td>
       <td>{{ deployment.age }}</td>
     </tr>
@@ -25,6 +29,6 @@
 </table>
 </div>
 {% else %}
-<p class="empty">No deployments found.</p>
+<p class="empty">{{ icon('layers', 16) }} No deployments found.</p>
 {% endif %}
 {% endblock %}

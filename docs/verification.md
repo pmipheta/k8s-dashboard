@@ -123,3 +123,11 @@ Captured with headless Chrome from `http://localhost:30080`.
 
 - `/readyz` returning 503 when RBAC/API is broken (covered by fake-reader test).
 - No CPU/memory metrics, logs, charts, login or write actions exist yet.
+## 8. UI redesign verification (2026-12-25)
+
+- After the ui-ux-pro-max redesign: 44 unit tests pass (`Ran 44 tests in 0.255s — OK`).
+- Docker image rebuilt, Deployment restarted: rollout successful; Pod `k8s-dashboard-ddf895599-plmbb` 1/1 Running.
+- New dark app-shell HTML confirmed over NodePort (sidebar, inline SVG icons, quick links, "Pods running" card present).
+- Screenshots refreshed (overview.png, pods.png, pod-detail.png) and events.png added.
+- Mobile: Playwright 390×844 viewport → window.innerWidth 390, document.documentElement.scrollWidth 390 on Overview and Pods (no horizontal scroll). Screenshots overview-mobile.png and pods-mobile.png added.
+- Contrast ratios of the new palette were calculated (all text pairs ≥ 4.5:1; see docs/ui-design.md).

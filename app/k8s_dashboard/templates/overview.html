@@ -1,19 +1,76 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Overview · Kubernetes Dashboard{% endblock %}
 {% block content %}
+{% set nsq = ("?namespace=" ~ (selected_namespace | urlencode)) if selected_namespace else "" %}
+{% set healthy = overview.pods_failed == 0 and overview.pods_pending == 0 and overview.nodes_ready == overview.nodes_total and overview.nodes_total > 0 %}
 <div class="page-head">
-  <h1>Overview</h1>
-  <p class="muted">Namespace: {{ selected_namespace or "all namespaces" }}</p>
+  <div>
+    <p class="eyebrow">Cluster overview</p>
+    <h1>Overview</h1>
+    <p class="lede">Namespace: <strong>{{ selected_namespace or "all namespaces" }}</strong></p>
+  </div>
+  <span class="status-pill {{ 'ok' if healthy else 'warn' }}">{{ icon('check-circle' if healthy else 'alert-triangle', 15) }} {{ 'All systems look healthy' if healthy else 'Needs attention' }}</span>
 </div>
 
-<section class="cards">
-  <article class="card"><h2>Pods running</h2><p class="value">{{ overview.pods_running }}</p><p class="sub">of {{ overview.pods_total }} pods</p></article>
-  <article class="card"><h2>Pending</h2><p class="value">{{ overview.pods_pending }}</p><p class="sub">waiting to start</p></article>
-  <article class="card"><h2>Failed</h2><p class="value">{{ overview.pods_failed }}</p><p class="sub">need attention</p></article>
-  <article class="card"><h2>Succeeded</h2><p class="value">{{ overview.pods_succeeded }}</p><p class="sub">completed jobs</p></article>
-  <article class="card"><h2>Restarts</h2><p class="value">{{ overview.restarts_total }}</p><p class="sub">container restarts</p></article>
-  <article class="card"><h2>Deployments</h2><p class="value">{{ overview.deployments_ready }}<span class="of">/{{ overview.deployments_total }}</span></p><p class="sub">ready replicas</p></article>
-  <article class="card"><h2>Services</h2><p class="value">{{ overview.services_total }}</p><p class="sub">in this view</p></article>
-  <article class="card"><h2>Nodes</h2><p class="value">{{ overview.nodes_ready }}<span class="of">/{{ overview.nodes_total }}</span></p><p class="sub">Ready</p></article>
+<section class="cards" aria-label="Cluster statistics">
+  <article class="card card--ok">
+    <div class="card-top"><h2>Pods running</h2><span class="icon-wrap">{{ icon('check-circle', 18) }}</span></div>
+    <p class="value">{{ overview.pods_running }}</p>
+    <p class="sub">of {{ overview.pods_total }} pods</p>
+  </article>
+  <article class="card card--warn">
+    <div class="card-top"><h2>Pending</h2><span class="icon-wrap">{{ icon('clock', 18) }}</span></div>
+    <p class="value">{{ overview.pods_pending }}</p>
+    <p class="sub">waiting to start</p>
+  </article>
+  <article class="card card--danger">
+    <div class="card-top"><h2>Failed</h2><span class="icon-wrap">{{ icon('alert-triangle', 18) }}</span></div>
+    <p class="value">{{ overview.pods_failed }}</p>
+    <p class="sub">need attention</p>
+  </article>
+  <article class="card card--ok">
+    <div class="card-top"><h2>Succeeded</h2><span class="icon-wrap">{{ icon('check-circle', 18) }}</span></div>
+    <p class="value">{{ overview.pods_succeeded }}</p>
+    <p class="sub">completed jobs</p>
+  </article>
+  <article class="card card--info">
+    <div class="card-top"><h2>Restarts</h2><span class="icon-wrap">{{ icon('rotate-ccw', 18) }}</span></div>
+    <p class="value">{{ overview.restarts_total }}</p>
+    <p class="sub">container restarts</p>
+  </article>
+  <article class="card card--info">
+    <div class="card-top"><h2>Deployments</h2><span class="icon-wrap">{{ icon('layers', 18) }}</span></div>
+    <p class="value">{{ overview.deployments_ready }}<span class="of">/{{ overview.deployments_total }}</span></p>
+    <p class="sub">ready replicas</p>
+  </article>
+  <article class="card card--info">
+    <div class="card-top"><h2>Services</h2><span class="icon-wrap">{{ icon('network', 18) }}</span></div>
+    <p class="value">{{ overview.services_total }}</p>
+    <p class="sub">in this view</p>
+  </article>
+  <article class="card card--info">
+    <div class="card-top"><h2>Nodes</h2><span class="icon-wrap">{{ icon('server', 18) }}</span></div>
+    <p class="value">{{ overview.nodes_ready }}<span class="of">/{{ overview.nodes_total }}</span></p>
+    <p class="sub">Ready</p>
+  </article>
+</section>
+
+<section class="quick-links" aria-label="Jump to">
+  <a class="quick-card" href="/pods{{ nsq }}">
+    <span class="quick-icon">{{ icon('box', 20) }}</span>
+    <div><h3>Pods</h3><p>Browse workload status, restarts and images.</p></div>
+    {{ icon('chevron-right', 16) }}
+  </a>
+  <a class="quick-card" href="/deployments{{ nsq }}">
+    <span class="quick-icon">{{ icon('layers', 20) }}</span>
+    <div><h3>Deployments</h3><p>Compare desired and ready replicas.</p></div>
+    {{ icon('chevron-right', 16) }}
+  </a>
+  <a class="quick-card" href="/events{{ nsq }}">
+    <span class="quick-icon">{{ icon('activity', 20) }}</span>
+    <div><h3>Events</h3><p>See the newest cluster messages first.</p></div>
+    {{ icon('chevron-right', 16) }}
+  </a>
 </section>
 {% endblock %}

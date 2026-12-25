@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Events · Kubernetes Dashboard{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Events</h1>
-  <p class="muted">Newest first · {{ selected_namespace or "all namespaces" }}</p>
+  <div>
+    <p class="eyebrow">Activity</p>
+    <h1>Events</h1>
+    <p class="lede">Newest first · <strong>{{ selected_namespace or "all namespaces" }}</strong></p>
+  </div>
 </div>
 {% if events %}
 <div class="table-wrap">
@@ -16,9 +20,9 @@
     <tr class="{{ 'warning' if event.type == 'Warning' else '' }}">
       <td><span class="badge {{ 'bad' if event.type == 'Warning' else 'ok' }}">{{ event.type }}</span></td>
       <td>{{ event.reason }}</td>
-      <td>{{ event.kind }}/{{ event.name }}</td>
+      <td class="mono">{{ event.kind }}/{{ event.name }}</td>
       <td class="msg">{{ event.message }}</td>
-      <td>{{ event.count }}</td>
+      <td class="num">{{ event.count }}</td>
       <td>{{ event.age }}</td>
     </tr>
     {% endfor %}
@@ -26,6 +30,6 @@
 </table>
 </div>
 {% else %}
-<p class="empty">No events found.</p>
+<p class="empty">{{ icon('activity', 16) }} No events found.</p>
 {% endif %}
 {% endblock %}

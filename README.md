@@ -39,6 +39,12 @@ browser -> http://localhost:30080
 
 Proof is recorded in [docs/verification.md](docs/verification.md).
 
+## UI design
+
+The interface uses a dark operations-console design system generated with the **ui-ux-pro-max** skill: dark OLED palette, app-shell sidebar, Fira Code / Fira Sans, dense dashboard spacing and subtle motion. The design decisions, contrast checks and mobile verification are in [docs/ui-design.md](docs/ui-design.md); tokens live in [design-system/kubernetes-cluster-dashboard/MASTER.md](design-system/kubernetes-cluster-dashboard/MASTER.md).
+
+![Events](docs/screenshots/events.png)
+
 ## Tech stack
 
 Python 3.13 · FastAPI · Jinja2 · Uvicorn · official `kubernetes` Python client · Docker · Kubernetes on Docker Desktop (single node, v1.36.1).

@@ -1,0 +1,125 @@
+# Verification record — Kubernetes Cluster Dashboard
+
+Date: 2026-12-25 (Asia/Bangkok)
+Environment: Windows laptop, Docker Desktop Kubernetes v1.36.1 (single node `docker-desktop`), Python 3.13.14.
+
+## 1. Unit tests
+
+Command (from `app/`):
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Result: **Ran 44 tests in 0.177s — OK**
+
+- 5 config tests
+- 11 cluster helper tests
+- 14 ClusterReader tests (fake Kubernetes APIs, no cluster)
+- 14 web app tests (fake reader, TestClient)
+
+## 2. Image build
+
+```powershell
+docker build -t k8s-dashboard:0.1.0 ./app
+```
+
+Image `k8s-dashboard:0.1.0` built (image id 76fbfb8e944a, 286 MB). Non-root UID 10001; read-only root filesystem in the Deployment.
+
+## 3. Kubernetes resources
+
+```powershell
+kubectl apply -f k8s/namespace-dashboard.yaml -f k8s/namespace-demo.yaml
+kubectl apply -f k8s/
+kubectl -n k8s-dashboard rollout status deployment/k8s-dashboard --timeout=180s
+```
+
+Observed:
+
+- namespace/k8s-dashboard created, namespace/demo-app created
+- serviceaccount/k8s-dashboard, clusterrole/k8s-dashboard-reader, clusterrolebinding/k8s-dashboard-reader created
+- configmap/k8s-dashboard-config, service/k8s-dashboard created
+- deployment.apps/k8s-dashboard created → "deployment "k8s-dashboard" successfully rolled out"
+- demo-web Deployment (2 replicas, nginx:1.27-alpine) and Service created
+
+```text
+k8s-dashboard   deployment.apps/k8s-dashboard   1/1   1   1
+k8s-dashboard   pod/k8s-dashboard-69c5b5889c-2j2fm   1/1   Running   0   2m20s
+k8s-dashboard   service/k8s-dashboard   NodePort   10.100.86.198   <none>   80:30080/TCP
+demo-app        deployment.apps/demo-web   2/2   2   2
+demo-app        pod/demo-web-97d88cc5b-dclqm   1/1   Running   0
+demo-app        pod/demo-web-97d88cc5b-lqqgk   1/1   Running   0
+```
+
+## 4. RBAC proof
+
+```powershell
+kubectl auth can-i list pods   --as=system:serviceaccount:k8s-dashboard:k8s-dashboard   # yes
+kubectl auth can-i delete pods --as=system:serviceaccount:k8s-dashboard:k8s-dashboard   # no
+kubectl auth can-i get secrets --as=system:serviceaccount:k8s-dashboard:k8s-dashboard   # no
+```
+
+`kubectl auth can-i --list --as=system:serviceaccount:k8s-dashboard:k8s-dashboard` shows only:
+
+```text
+events           [get list watch]
+namespaces       [get list watch]
+nodes            [get list watch]
+pods             [get list watch]
+services         [get list watch]
+deployments.apps [get list watch]
+```
+
+(plus Kubernetes' own SelfSubject* review create permissions). No Secrets, no write verbs, no wildcards.
+
+## 5. HTTP checks from the laptop (NodePort)
+
+```text
+GET /                                -> 200
+GET /pods?namespace=demo-app         -> 200
+GET /deployments?namespace=demo-app  -> 200
+GET /events?namespace=demo-app       -> 200
+GET /healthz                         -> 200  {"status":"ok"}
+GET /readyz                          -> 200  {"status":"ready"}
+GET /static/style.css                -> 200
+```
+
+Overview (all namespaces) rendered: 13 pods running (of 13), 0 pending, 0 failed, 0 succeeded, 40 restarts, deployments 6/6 ready replicas, 5 services, nodes 1/1 Ready. With `?namespace=demo-app`: 2 pods running, deployments 2/2 ready, 1 service.
+
+Pod detail page rendered for a live demo Pod: container image `nginx:1.27-alpine`, conditions and Events shown.
+
+## 6. Self-healing demo
+
+Before:
+
+```text
+demo-web-97d88cc5b-f9424
+demo-web-97d88cc5b-lqqgk
+```
+
+```powershell
+kubectl -n demo-app delete pod demo-web-97d88cc5b-f9424
+kubectl -n demo-app rollout status deployment/demo-web --timeout=120s
+```
+
+After:
+
+```text
+demo-web-97d88cc5b-dclqm
+demo-web-97d88cc5b-lqqgk
+```
+
+Dashboard `/pods?namespace=demo-app` contained both new Pod names and no longer contained the deleted Pod. Events included: Killing (old Pod), SuccessfulCreate (new Pod), Started / Created / Pulled for the new Pod.
+
+## 7. Screenshots
+
+- `docs/screenshots/overview.png` — all-namespaces overview
+- `docs/screenshots/pods.png` — pods in demo-app
+- `docs/screenshots/pod-detail.png` — pod detail with conditions and events
+
+Captured with headless Chrome from `http://localhost:30080`.
+
+## Not verified live (unit tests only)
+
+- `/readyz` returning 503 when RBAC/API is broken (covered by fake-reader test).
+- No CPU/memory metrics, logs, charts, login or write actions exist yet.

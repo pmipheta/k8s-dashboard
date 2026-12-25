@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k8s-dashboard-config
+  namespace: k8s-dashboard
+  labels:
+    app.kubernetes.io/name: k8s-dashboard
+data:
+  DEFAULT_NAMESPACE: ""
+  AUTO_REFRESH_SECONDS: "5"

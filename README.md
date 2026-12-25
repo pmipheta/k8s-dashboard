@@ -1,0 +1,110 @@
+# Kubernetes Cluster Dashboard
+
+A small **read-only** dashboard that runs inside Kubernetes and shows live cluster state — Pods, Deployments, Services, restarts, Nodes and Events — by reading the Kubernetes API with its own ServiceAccount and least-privilege RBAC.
+
+![Overview](docs/screenshots/overview.png)
+
+## What it shows
+
+- **Overview** cards: Pods running / pending / failed / succeeded, total restarts, Deployments ready vs desired, Services, Nodes Ready.
+- **Pods** table: namespace, name, status (including waiting reasons like `CrashLoopBackOff`), ready containers, restarts, age, node, image.
+- **Pod detail**: labels, containers, conditions and recent Events for that Pod.
+- **Deployments**: ready / desired replicas, available, image, age.
+- **Events**: newest first, Warnings highlighted.
+- Namespace filter and auto-refresh every 5 s (ConfigMap).
+- `/healthz` (liveness) and `/readyz` (checks Kubernetes API access).
+
+![Pods](docs/screenshots/pods.png)
+
+## Architecture
+
+```text
+browser -> http://localhost:30080
+  -> Service k8s-dashboard (NodePort 30080)
+    -> Pod k8s-dashboard (FastAPI + Jinja2)
+      -> ServiceAccount token (mounted by Kubernetes)
+        -> Kubernetes API server (https://kubernetes.default.svc)
+          -> ClusterRole k8s-dashboard-reader (get / list / watch only)
+```
+
+## RBAC — read-only by design
+
+| Object | Name |
+|---|---|
+| Namespace | `k8s-dashboard` (dashboard), `demo-app` (sample workload) |
+| ServiceAccount | `k8s-dashboard` |
+| ClusterRole + ClusterRoleBinding | `k8s-dashboard-reader` |
+| Allowed | `get`, `list`, `watch` on pods, services, namespaces, nodes, events, apps/deployments |
+| Not allowed | write verbs, Secrets, ConfigMaps, exec / port-forward, wildcards |
+
+Proof is recorded in [docs/verification.md](docs/verification.md).
+
+## Tech stack
+
+Python 3.13 · FastAPI · Jinja2 · Uvicorn · official `kubernetes` Python client · Docker · Kubernetes on Docker Desktop (single node, v1.36.1).
+
+## Run it
+
+Prerequisites: Docker Desktop with Kubernetes enabled, kubectl, Python 3.13.
+
+### Tests (no cluster needed)
+
+```powershell
+cd app
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+### Build image and deploy
+
+```powershell
+docker build -t k8s-dashboard:0.1.0 ./app
+kubectl apply -f k8s/namespace-dashboard.yaml -f k8s/namespace-demo.yaml
+kubectl apply -f k8s/
+kubectl -n k8s-dashboard rollout status deployment/k8s-dashboard --timeout=180s
+```
+
+Open <http://localhost:30080>.
+
+### Cleanup
+
+```powershell
+kubectl delete namespace k8s-dashboard demo-app
+kubectl delete clusterrole k8s-dashboard-reader
+kubectl delete clusterrolebinding k8s-dashboard-reader
+```
+
+### Local development (without Docker)
+
+```powershell
+cd app
+.\.venv\Scripts\Activate.ps1
+$env:DEFAULT_NAMESPACE = "demo-app"
+python -m uvicorn k8s_dashboard.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Local development uses your own kubeconfig (your credentials are not limited by the dashboard RBAC).
+
+## Project structure
+
+```text
+k8s-dashboard/
+  app/
+    k8s_dashboard/    config.py, cluster.py, main.py, templates/, static/
+    tests/            44 unit tests (config, cluster helpers, ClusterReader, web app)
+    requirements.txt, requirements-dev.txt, Dockerfile, .dockerignore
+  k8s/                namespace-dashboard.yaml, namespace-demo.yaml, rbac.yaml,
+                      configmap.yaml, deployment.yaml, service.yaml, demo-app.yaml
+  docs/               verification.md, screenshots/
+  README.md
+```
+
+## Verification
+
+See [docs/verification.md](docs/verification.md) for the commands and observed output: tests, image build, deployment, RBAC checks, HTTP checks and the Pod self-healing demo.
+
+## Limitations and next steps
+
+- Read-only, no login, local cluster only (localhost NodePort).
+- No logs, CPU/memory metrics or charts yet.
+- Auto-refresh is a meta-refresh (polling); Kubernetes `watch` is future work.
+- Next ideas: metrics-server CPU/memory, container logs, Helm chart, NetworkPolicy, EKS.

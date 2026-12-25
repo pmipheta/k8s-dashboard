@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 
 from k8s_dashboard.config import ConfigError, Settings, load_settings
 
@@ -31,6 +31,11 @@ class LoadSettingsTests(unittest.TestCase):
     def test_whitespace_namespace_trimmed(self):
         settings = load_settings({"DEFAULT_NAMESPACE": "  demo-app  "})
         self.assertEqual(settings.default_namespace, "demo-app")
+
+    def test_restart_namespace_default_and_override(self):
+        self.assertEqual(load_settings({}).restart_namespace, "demo-app")
+        settings = load_settings({"RESTART_NAMESPACE": "  demo-app  "})
+        self.assertEqual(settings.restart_namespace, "demo-app")
 
 
 if __name__ == "__main__":

@@ -64,7 +64,8 @@ All normal text pairs exceed 4.5:1.
 +-----------+------------------------------------------------------+
 ```
 
-- Sidebar is sticky on desktop (236 px), white with a soft border; brand mark, four nav links with icons, local-cluster / read-only footer.
+- Sidebar is sticky on desktop (236 px), white with a soft border; brand mark, four nav links with icons, local-cluster / scoped-restart footer.
+- Deployments page has a primary **Restart** button for `demo-app` deployments only (with a confirmation prompt and a notice explaining the scoped permission). KPI cards have no hover effect because they are not clickable.
 - Active nav item: light blue background + 2 px accent bar.
 - Topbar holds the namespace filter (visible label + select) and auto-refresh chip.
 - Content max width 1280 px with dense dashboard spacing.

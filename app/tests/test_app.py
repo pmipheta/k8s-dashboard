@@ -124,6 +124,10 @@ class FakeReader:
         self.calls.append(("check",))
         self._raise_if_needed()
 
+    def restart_deployment(self, namespace, name):
+        self.calls.append(("restart_deployment", namespace, name))
+        self._raise_if_needed()
+
 
 class DashboardAppTests(unittest.TestCase):
     def setUp(self):
@@ -210,6 +214,58 @@ class DashboardAppTests(unittest.TestCase):
     def test_static_css_served(self):
         response = self.client.get("/static/style.css")
         self.assertEqual(response.status_code, 200)
+    def test_deployments_page_shows_restart_for_demo_app(self):
+        response = self.client.get("/deployments?namespace=demo-app")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Restart", response.text)
+        self.assertIn("/deployments/demo-app/demo-web/restart", response.text)
+
+    def test_deployments_page_hides_restart_for_other_namespace(self):
+        self.reader.deployments = [
+            DeploymentSummary(
+                namespace="default",
+                name="web",
+                desired=1,
+                ready=1,
+                available=1,
+                image="nginx",
+                age="1m",
+            )
+        ]
+        response = self.client.get("/deployments?namespace=default")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("/restart", response.text)
+
+    def test_restart_route_calls_reader_and_redirects(self):
+        response = self.client.post(
+            "/deployments/demo-app/demo-web/restart", follow_redirects=False
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertIn("/deployments?namespace=demo-app", response.headers["location"])
+        self.assertIn(("restart_deployment", "demo-app", "demo-web"), self.reader.calls)
+
+    def test_restart_route_rejects_other_namespace(self):
+        response = self.client.post(
+            "/deployments/default/demo-web/restart", follow_redirects=False
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(any(c[0] == "restart_deployment" for c in self.reader.calls))
+
+    def test_restart_route_rejects_cross_origin(self):
+        response = self.client.post(
+            "/deployments/demo-app/demo-web/restart",
+            headers={"origin": "http://evil.example"},
+            follow_redirects=False,
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(any(c[0] == "restart_deployment" for c in self.reader.calls))
+
+    def test_restart_route_cluster_error_is_502(self):
+        self.reader.error = ClusterError("Kubernetes API error (status 403)")
+        response = self.client.post(
+            "/deployments/demo-app/demo-web/restart", follow_redirects=False
+        )
+        self.assertEqual(response.status_code, 502)
 
 
 if __name__ == "__main__":

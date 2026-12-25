@@ -1,6 +1,6 @@
 # Kubernetes Cluster Dashboard
 
-A small **read-only** dashboard that runs inside Kubernetes and shows live cluster state — Pods, Deployments, Services, restarts, Nodes and Events — by reading the Kubernetes API with its own ServiceAccount and least-privilege RBAC.
+A small dashboard that runs inside Kubernetes and shows live cluster state — Pods, Deployments, Services, restarts, Nodes and Events — by reading the Kubernetes API with its own ServiceAccount and least-privilege RBAC. It is read-only except for **one scoped action**: restarting a Deployment in `demo-app`.
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -9,12 +9,14 @@ A small **read-only** dashboard that runs inside Kubernetes and shows live clust
 - **Overview** cards: Pods running / pending / failed / succeeded, total restarts, Deployments ready vs desired, Services, Nodes Ready.
 - **Pods** table: namespace, name, status (including waiting reasons like `CrashLoopBackOff`), ready containers, restarts, age, node, image.
 - **Pod detail**: labels, containers, conditions and recent Events for that Pod.
-- **Deployments**: ready / desired replicas, available, image, age.
+- **Deployments**: ready / desired replicas, available, image, age — and a **Restart** button for `demo-app` (rolling restart via the pod-template annotation).
 - **Events**: newest first, Warnings highlighted.
 - Namespace filter and auto-refresh every 5 s (ConfigMap).
 - `/healthz` (liveness) and `/readyz` (checks Kubernetes API access).
 
 ![Pods](docs/screenshots/pods.png)
+
+![Deployments with scoped Restart](docs/screenshots/deployments.png)
 
 ## Architecture
 
@@ -25,17 +27,19 @@ browser -> http://localhost:30080
       -> ServiceAccount token (mounted by Kubernetes)
         -> Kubernetes API server (https://kubernetes.default.svc)
           -> ClusterRole k8s-dashboard-reader (get / list / watch only)
+          -> Role k8s-dashboard-restarter (demo-app only): patch deployments
 ```
 
-## RBAC — read-only by design
+## RBAC — read-only, with one scoped action
 
 | Object | Name |
 |---|---|
 | Namespace | `k8s-dashboard` (dashboard), `demo-app` (sample workload) |
 | ServiceAccount | `k8s-dashboard` |
 | ClusterRole + ClusterRoleBinding | `k8s-dashboard-reader` |
-| Allowed | `get`, `list`, `watch` on pods, services, namespaces, nodes, events, apps/deployments |
-| Not allowed | write verbs, Secrets, ConfigMaps, exec / port-forward, wildcards |
+| Role + RoleBinding (namespace `demo-app`) | `k8s-dashboard-restarter` — `patch` deployments only |
+| Allowed | `get`, `list`, `watch` on pods, services, namespaces, nodes, events, apps/deployments; `patch` deployments in `demo-app` only |
+| Not allowed | write verbs elsewhere, delete pods, Secrets, ConfigMaps, exec / port-forward, wildcards |
 
 Proof is recorded in [docs/verification.md](docs/verification.md).
 
@@ -96,9 +100,9 @@ Local development uses your own kubeconfig (your credentials are not limited by 
 k8s-dashboard/
   app/
     k8s_dashboard/    config.py, cluster.py, main.py, templates/, static/
-    tests/            44 unit tests (config, cluster helpers, ClusterReader, web app)
+    tests/            54 unit tests (config, cluster helpers, ClusterReader, web app)
     requirements.txt, requirements-dev.txt, Dockerfile, .dockerignore
-  k8s/                namespace-dashboard.yaml, namespace-demo.yaml, rbac.yaml,
+  k8s/                namespace-dashboard.yaml, namespace-demo.yaml, rbac.yaml, restart-rbac.yaml,
                       configmap.yaml, deployment.yaml, service.yaml, demo-app.yaml
   docs/               verification.md, screenshots/
   README.md
@@ -110,7 +114,8 @@ See [docs/verification.md](docs/verification.md) for the commands and observed o
 
 ## Limitations and next steps
 
-- Read-only, no login, local cluster only (localhost NodePort).
+- Mostly read-only: the only write action is a Deployment restart in `demo-app`; no login; local cluster only (localhost NodePort).
+- The Restart POST is protected by a same-origin `Origin` check and a browser confirmation prompt; the allowed namespace comes from `RESTART_NAMESPACE` (default `demo-app`).
 - No logs, CPU/memory metrics or charts yet.
 - Auto-refresh is a meta-refresh (polling); Kubernetes `watch` is future work.
 - Next ideas: metrics-server CPU/memory, container logs, Helm chart, NetworkPolicy, EKS.

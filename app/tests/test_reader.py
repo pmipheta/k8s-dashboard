@@ -173,6 +173,11 @@ class FakeApps:
         self._raise_if_needed()
         return SimpleNamespace(items=self.deployment_items)
 
+    def patch_namespaced_deployment(self, name, namespace, body, **kwargs):
+        self.calls.append(("patch_namespaced_deployment", name, namespace, body))
+        self._raise_if_needed()
+        return None
+
 
 class ClusterReaderTests(unittest.TestCase):
     def setUp(self):
@@ -275,3 +280,29 @@ class ClusterReaderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ClusterReaderRestartTests(unittest.TestCase):
+    def setUp(self):
+        self.core = FakeCore()
+        self.apps = FakeApps()
+        self.reader = ClusterReader(core_api=self.core, apps_api=self.apps)
+
+    def test_restart_deployment_patches_template_annotation(self):
+        self.reader.restart_deployment("demo-app", "web")
+        call = self.apps.calls[-1]
+        self.assertEqual(call[0], "patch_namespaced_deployment")
+        self.assertEqual(call[1], "web")
+        self.assertEqual(call[2], "demo-app")
+        annotation = call[3]["spec"]["template"]["metadata"]["annotations"]
+        self.assertIn("kubectl.kubernetes.io/restartedAt", annotation)
+        self.assertTrue(annotation["kubectl.kubernetes.io/restartedAt"])
+
+    def test_restart_deployment_forbidden_becomes_cluster_error(self):
+        self.apps.error = ApiException(status=403, reason="Forbidden")
+        with self.assertRaises(ClusterError):
+            self.reader.restart_deployment("demo-app", "web")
+
+    def test_restart_deployment_not_found(self):
+        self.apps.error = ApiException(status=404, reason="Not Found")
+        with self.assertRaises(ClusterNotFound):
+            self.reader.restart_deployment("demo-app", "missing")

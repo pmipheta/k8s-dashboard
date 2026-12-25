@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -37,6 +38,7 @@ def create_app(settings: Settings | None = None, reader: ClusterReader | None = 
             "namespaces": namespaces,
             "selected_namespace": namespace,
             "auto_refresh_seconds": settings.auto_refresh_seconds,
+            "restart_namespace": settings.restart_namespace,
         }
 
     def error_response(request: Request, message: str, status_code: int):
@@ -113,6 +115,26 @@ def create_app(settings: Settings | None = None, reader: ClusterReader | None = 
             name="deployments.html",
             context={"deployments": deployments, **base_context(namespace, namespaces)},
         )
+
+    def same_origin(request: Request) -> bool:
+        origin = request.headers.get("origin")
+        if origin is None:
+            return True
+        return urlparse(origin).netloc == request.headers.get("host", "")
+
+    @app.post("/deployments/{namespace}/{name}/restart")
+    def restart_deployment(request: Request, namespace: str, name: str):
+        if namespace != settings.restart_namespace:
+            return error_response(request, f"Restart is not allowed in namespace {namespace!r}.", 403)
+        if not same_origin(request):
+            return error_response(request, "Cross-origin request rejected.", 403)
+        try:
+            reader.restart_deployment(namespace, name)
+        except ClusterNotFound:
+            return error_response(request, f"Deployment {namespace}/{name} was not found.", 404)
+        except ClusterError as exc:
+            return error_response(request, str(exc), 502)
+        return RedirectResponse(f"/deployments?namespace={namespace}&restarted=1", status_code=303)
 
     @app.get("/events", response_class=HTMLResponse)
     def events_page(request: Request):

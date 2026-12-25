@@ -257,7 +257,7 @@ def _to_cluster_error(exc: Exception) -> ClusterError:
 
 
 class ClusterReader:
-    """Read-only view of the Kubernetes API."""
+    """Kubernetes API reader with one scoped write action: restart a Deployment."""
 
     def __init__(self, core_api: Any = None, apps_api: Any = None) -> None:
         if core_api is None or apps_api is None:
@@ -304,6 +304,24 @@ class ClusterReader:
         deployments = [to_deployment_summary(item) for item in (response.items or [])]
         deployments.sort(key=lambda item: (item.namespace, item.name))
         return deployments
+
+    def restart_deployment(self, namespace: str, name: str) -> None:
+        """Trigger a rolling restart by patching the pod-template annotation."""
+        body = {
+            "spec": {
+                "template": {
+                    "metadata": {
+                        "annotations": {
+                            "kubectl.kubernetes.io/restartedAt": datetime.now(timezone.utc).isoformat()
+                        }
+                    }
+                }
+            }
+        }
+        try:
+            self._apps.patch_namespaced_deployment(name=name, namespace=namespace, body=body)
+        except Exception as exc:
+            raise _to_cluster_error(exc) from exc
 
     def list_events(self, namespace: str | None) -> list[EventSummary]:
         try:

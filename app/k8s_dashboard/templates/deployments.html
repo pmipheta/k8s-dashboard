@@ -9,11 +9,15 @@
     <p class="lede">{{ deployments|length }} deployment(s) in <strong>{{ selected_namespace or "all namespaces" }}</strong></p>
   </div>
 </div>
+{% if request.query_params.get("restarted") %}
+<p class="notice">{{ icon('info', 16) }} Restart requested. Kubernetes will roll out new Pods — this page refreshes automatically.</p>
+{% endif %}
+<p class="notice notice--quiet">{{ icon('info', 15) }} Restart is available only for <code>{{ restart_namespace }}</code> (namespaced Role: patch deployments). Other namespaces stay read-only.</p>
 {% if deployments %}
 <div class="table-wrap">
 <table>
   <thead>
-    <tr><th>Name</th><th>Ready</th><th>Available</th><th>Image</th><th>Age</th></tr>
+    <tr><th>Name</th><th>Ready</th><th>Available</th><th>Image</th><th>Age</th><th>Actions</th></tr>
   </thead>
   <tbody>
     {% for deployment in deployments %}
@@ -23,6 +27,15 @@
       <td class="num">{{ deployment.available }}</td>
       <td class="mono">{{ deployment.image }}</td>
       <td>{{ deployment.age }}</td>
+      <td>
+        {% if deployment.namespace == restart_namespace %}
+        <form class="inline-form" method="post" action="/deployments/{{ deployment.namespace }}/{{ deployment.name }}/restart" onsubmit="return confirm('Restart deployment {{ deployment.name }}? Kubernetes will roll out new Pods.');">
+          <button class="btn btn-sm" type="submit">{{ icon('rotate-ccw', 14) }} Restart</button>
+        </form>
+        {% else %}
+        <span class="muted small">Read-only</span>
+        {% endif %}
+      </td>
     </tr>
     {% endfor %}
   </tbody>

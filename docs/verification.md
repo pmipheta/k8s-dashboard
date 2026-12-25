@@ -139,3 +139,17 @@ Captured with headless Chrome from `http://localhost:30080`.
 - Screenshots recaptured in the light theme (overview.png, pods.png, pod-detail.png, events.png, overview-mobile.png, pods-mobile.png).
 - Playwright 390×844 viewport check again: innerWidth 390, scrollWidth 390 on Overview and Pods.
 - Contrast ratios for the light palette were calculated (all text pairs ≥ 4.5:1; see docs/ui-design.md).
+## 10. Scoped Restart button (2026-12-25)
+
+- Added `k8s/restart-rbac.yaml`: Role `k8s-dashboard-restarter` + RoleBinding in `demo-app`, granting `patch` on `apps/deployments` to ServiceAccount `k8s-dashboard` in `demo-app` only.
+- `kubectl apply -f k8s/restart-rbac.yaml` → role and rolebinding created.
+- `kubectl auth can-i patch deployments --as=system:serviceaccount:k8s-dashboard:k8s-dashboard -n demo-app` → yes
+- `... -n k8s-dashboard` → no
+- `kubectl auth can-i delete pods ... -n demo-app` → no
+- Dashboard Deployment rebuilt/restarted: Pod `k8s-dashboard-596bc7b6dc-fqx78` 1/1 Running (final rollout).
+- `/deployments?namespace=demo-app` contains the Restart form action `/deployments/demo-app/demo-web/restart`.
+- POST with `Origin: http://evil.example` → 403 (rejected).
+- POST with `Origin: http://localhost:30080` → 303 → `/deployments?namespace=demo-app&restarted=1`; page shows "Restart requested".
+- After the restart: demo-web Pods changed from `demo-web-97d88cc5b-dclqm` + `demo-web-97d88cc5b-lqqgk` to `demo-web-5b6d8bd668-8vkl6` + `demo-web-5b6d8bd668-9zm57`; rollout successful.
+- Tests: 54 tests OK.
+- New screenshot: `docs/screenshots/deployments.png` (Restart button on the Deployments page).

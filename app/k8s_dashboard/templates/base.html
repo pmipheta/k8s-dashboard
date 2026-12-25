@@ -23,7 +23,7 @@
         <span class="brand-mark">{{ icon('hexagon', 22) }}</span>
         <span class="brand-text">Kubernetes<span>Dashboard</span></span>
       </a>
-      <p class="brand-sub">Read-only cluster view</p>
+      <p class="brand-sub">Read-only + scoped restart</p>
       <nav class="nav" aria-label="Main">
         <a class="nav-link {{ 'active' if path == '/' }}" href="/{{ ns_query }}" {% if path == '/' %}aria-current="page"{% endif %}>{{ icon('grid', 18) }}<span>Overview</span></a>
         <a class="nav-link {{ 'active' if path == '/pods' or path.startswith('/pods/') }}" href="/pods{{ ns_query }}" {% if path == '/pods' or path.startswith('/pods/') %}aria-current="page"{% endif %}>{{ icon('box', 18) }}<span>Pods</span></a>
@@ -33,7 +33,7 @@
       <div class="sidebar-foot">
         <span class="live-dot" aria-hidden="true"></span>
         <span>Local cluster</span>
-        <span class="pill-ro">Read-only</span>
+        <span class="pill-ro">Scoped restart</span>
       </div>
     </aside>
     <div class="main-area">
@@ -55,7 +55,7 @@
       <main id="main-content" class="content" tabindex="-1">
         {% block content %}{% endblock %}
       </main>
-      <footer class="footer">Kubernetes Cluster Dashboard · read-only · auto-refresh {{ auto_refresh_seconds }}s</footer>
+      <footer class="footer">Kubernetes Cluster Dashboard · read-only + scoped restart · auto-refresh {{ auto_refresh_seconds }}s</footer>
     </div>
   </div>
 </body>

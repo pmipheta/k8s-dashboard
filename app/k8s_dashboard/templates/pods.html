@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Pods · Kubernetes Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Pods</h1>
+  <p class="muted">{{ pods|length }} pod(s) · {{ selected_namespace or "all namespaces" }}</p>
+</div>
+{% if pods %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Name</th><th>Status</th><th>Ready</th><th>Restarts</th><th>Age</th><th>Node</th><th>Image</th></tr>
+  </thead>
+  <tbody>
+    {% for pod in pods %}
+    <tr>
+      <td><a href="/pods/{{ pod.namespace }}/{{ pod.name }}">{{ pod.name }}</a><div class="muted small">{{ pod.namespace }}</div></td>
+      <td><span class="badge {{ 'ok' if pod.status in ['Running', 'Succeeded'] else ('warn' if pod.status in ['Pending', 'ContainerCreating', 'PodInitializing'] else 'bad') }}">{{ pod.status }}</span></td>
+      <td>{{ pod.ready }}</td>
+      <td>{{ pod.restarts }}</td>
+      <td>{{ pod.age }}</td>
+      <td>{{ pod.node }}</td>
+      <td class="mono">{{ pod.image }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No pods found.</p>
+{% endif %}
+{% endblock %}

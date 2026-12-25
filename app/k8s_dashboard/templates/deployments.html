@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Deployments · Kubernetes Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Deployments</h1>
+  <p class="muted">{{ deployments|length }} deployment(s) · {{ selected_namespace or "all namespaces" }}</p>
+</div>
+{% if deployments %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Name</th><th>Ready</th><th>Available</th><th>Image</th><th>Age</th></tr>
+  </thead>
+  <tbody>
+    {% for deployment in deployments %}
+    <tr>
+      <td><strong>{{ deployment.name }}</strong><div class="muted small">{{ deployment.namespace }}</div></td>
+      <td>{{ deployment.ready }}/{{ deployment.desired }}</td>
+      <td>{{ deployment.available }}</td>
+      <td class="mono">{{ deployment.image }}</td>
+      <td>{{ deployment.age }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No deployments found.</p>
+{% endif %}
+{% endblock %}

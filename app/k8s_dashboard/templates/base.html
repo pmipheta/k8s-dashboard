@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if auto_refresh_seconds and auto_refresh_seconds > 0 %}
+  <meta http-equiv="refresh" content="{{ auto_refresh_seconds }}">
+  {% endif %}
+  <title>{% block title %}Kubernetes Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {% set ns_query = ("?namespace=" ~ (selected_namespace | urlencode)) if selected_namespace else "" %}
+  <header class="topbar">
+    <a class="brand" href="/">Kubernetes Dashboard</a>
+    <nav aria-label="Main">
+      <a href="/{{ ns_query }}">Overview</a>
+      <a href="/pods{{ ns_query }}">Pods</a>
+      <a href="/deployments{{ ns_query }}">Deployments</a>
+      <a href="/events{{ ns_query }}">Events</a>
+    </nav>
+    <form class="ns-form" method="get">
+      <label for="namespace">Namespace</label>
+      <select id="namespace" name="namespace" onchange="this.form.submit()">
+        <option value="" {% if not selected_namespace %}selected{% endif %}>All namespaces</option>
+        {% for ns in namespaces %}
+        <option value="{{ ns }}" {% if ns == selected_namespace %}selected{% endif %}>{{ ns }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit">Go</button></noscript>
+    </form>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Read-only view · auto-refresh {{ auto_refresh_seconds }}s</footer>
+</body>
+</html>

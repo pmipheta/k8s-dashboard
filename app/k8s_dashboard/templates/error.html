@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error · Kubernetes Dashboard{% endblock %}
+{% block content %}
+<div class="error-box">
+  <h1>Something went wrong</h1>
+  <p>{{ message }}</p>
+  <p class="muted">Check the dashboard pod logs for details:</p>
+  <pre>kubectl -n k8s-dashboard logs deployment/k8s-dashboard</pre>
+  <p><a href="/">Back to overview</a></p>
+</div>
+{% endblock %}

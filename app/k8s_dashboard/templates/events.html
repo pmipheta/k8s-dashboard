@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Events · Kubernetes Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Events</h1>
+  <p class="muted">Newest first · {{ selected_namespace or "all namespaces" }}</p>
+</div>
+{% if events %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Type</th><th>Reason</th><th>Object</th><th>Message</th><th>Count</th><th>Age</th></tr>
+  </thead>
+  <tbody>
+    {% for event in events %}
+    <tr class="{{ 'warning' if event.type == 'Warning' else '' }}">
+      <td><span class="badge {{ 'bad' if event.type == 'Warning' else 'ok' }}">{{ event.type }}</span></td>
+      <td>{{ event.reason }}</td>
+      <td>{{ event.kind }}/{{ event.name }}</td>
+      <td class="msg">{{ event.message }}</td>
+      <td>{{ event.count }}</td>
+      <td>{{ event.age }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No events found.</p>
+{% endif %}
+{% endblock %}

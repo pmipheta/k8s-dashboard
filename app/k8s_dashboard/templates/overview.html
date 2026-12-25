@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Overview · Kubernetes Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Overview</h1>
+  <p class="muted">Namespace: {{ selected_namespace or "all namespaces" }}</p>
+</div>
+
+<section class="cards">
+  <article class="card"><h2>Pods running</h2><p class="value">{{ overview.pods_running }}</p><p class="sub">of {{ overview.pods_total }} pods</p></article>
+  <article class="card"><h2>Pending</h2><p class="value">{{ overview.pods_pending }}</p><p class="sub">waiting to start</p></article>
+  <article class="card"><h2>Failed</h2><p class="value">{{ overview.pods_failed }}</p><p class="sub">need attention</p></article>
+  <article class="card"><h2>Succeeded</h2><p class="value">{{ overview.pods_succeeded }}</p><p class="sub">completed jobs</p></article>
+  <article class="card"><h2>Restarts</h2><p class="value">{{ overview.restarts_total }}</p><p class="sub">container restarts</p></article>
+  <article class="card"><h2>Deployments</h2><p class="value">{{ overview.deployments_ready }}<span class="of">/{{ overview.deployments_total }}</span></p><p class="sub">ready replicas</p></article>
+  <article class="card"><h2>Services</h2><p class="value">{{ overview.services_total }}</p><p class="sub">in this view</p></article>
+  <article class="card"><h2>Nodes</h2><p class="value">{{ overview.nodes_ready }}<span class="of">/{{ overview.nodes_total }}</span></p><p class="sub">Ready</p></article>
+</section>
+{% endblock %}

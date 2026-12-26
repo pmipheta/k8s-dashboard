@@ -11,12 +11,12 @@ Command (from `app/`):
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Result: **Ran 44 tests in 0.177s — OK**
+Result: **Ran 54 tests — OK**
 
-- 5 config tests
+- 6 config tests
 - 11 cluster helper tests
-- 14 ClusterReader tests (fake Kubernetes APIs, no cluster)
-- 14 web app tests (fake reader, TestClient)
+- 17 ClusterReader tests (14 read-only + 3 scoped-restart; fake Kubernetes APIs, no cluster)
+- 20 web app tests (fake reader, TestClient)
 
 ## 2. Image build
 
@@ -59,7 +59,7 @@ kubectl auth can-i delete pods --as=system:serviceaccount:k8s-dashboard:k8s-dash
 kubectl auth can-i get secrets --as=system:serviceaccount:k8s-dashboard:k8s-dashboard   # no
 ```
 
-`kubectl auth can-i --list --as=system:serviceaccount:k8s-dashboard:k8s-dashboard` shows only:
+`kubectl auth can-i --list --as=system:serviceaccount:k8s-dashboard:k8s-dashboard` shows these cluster-wide read permissions:
 
 ```text
 events           [get list watch]
@@ -70,7 +70,7 @@ services         [get list watch]
 deployments.apps [get list watch]
 ```
 
-(plus Kubernetes' own SelfSubject* review create permissions). No Secrets, no write verbs, no wildcards.
+(plus Kubernetes' own SelfSubject* review create permissions). No Secrets, no wildcards. In `demo-app`, `k8s/restart-rbac.yaml` additionally grants `deployments.apps [patch]` (section 10).
 
 ## 5. HTTP checks from the laptop (NodePort)
 
@@ -122,7 +122,7 @@ Captured with headless Chrome from `http://localhost:30080`.
 ## Not verified live (unit tests only)
 
 - `/readyz` returning 503 when RBAC/API is broken (covered by fake-reader test).
-- No CPU/memory metrics, logs, charts, login or write actions exist yet.
+- No CPU/memory metrics, logs, charts or login exist yet. The only write action is the scoped Deployment restart in `demo-app` (section 10).
 ## 8. UI redesign verification (2026-12-25)
 
 - After the ui-ux-pro-max redesign: 44 unit tests pass (`Ran 44 tests in 0.255s — OK`).

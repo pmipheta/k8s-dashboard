@@ -1,6 +1,6 @@
 # Kubernetes Cluster Dashboard
 
-A small dashboard that runs inside Kubernetes and shows live cluster state — Pods, Deployments, Services, restarts, Nodes and Events — by reading the Kubernetes API with its own ServiceAccount and least-privilege RBAC. It is read-only except for **one scoped action**: restarting a Deployment in `demo-app`.
+A small dashboard that runs inside Kubernetes and shows live cluster state — Pods, Deployments, Services, restarts, Nodes and Events — by reading the Kubernetes API with its own ServiceAccount and cluster-wide read-only RBAC, plus one namespaced `patch` permission. It is read-only except for **one scoped action**: restarting a Deployment in `demo-app`.
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -61,7 +61,10 @@ Prerequisites: Docker Desktop with Kubernetes enabled, kubectl, Python 3.13.
 
 ```powershell
 cd app
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+cd ..
 ```
 
 ### Build image and deploy
@@ -70,6 +73,13 @@ cd app
 docker build -t k8s-dashboard:0.1.0 ./app
 kubectl apply -f k8s/namespace-dashboard.yaml -f k8s/namespace-demo.yaml
 kubectl apply -f k8s/
+kubectl -n k8s-dashboard rollout status deployment/k8s-dashboard --timeout=180s
+```
+
+The image tag is fixed at `k8s-dashboard:0.1.0` with `imagePullPolicy: IfNotPresent`. After rebuilding the same tag, roll the Deployment so it picks up the new image:
+
+```powershell
+kubectl -n k8s-dashboard rollout restart deployment/k8s-dashboard
 kubectl -n k8s-dashboard rollout status deployment/k8s-dashboard --timeout=180s
 ```
 
@@ -104,7 +114,7 @@ k8s-dashboard/
     requirements.txt, requirements-dev.txt, Dockerfile, .dockerignore
   k8s/                namespace-dashboard.yaml, namespace-demo.yaml, rbac.yaml, restart-rbac.yaml,
                       configmap.yaml, deployment.yaml, service.yaml, demo-app.yaml
-  docs/               verification.md, screenshots/
+  docs/               verification.md, ui-design.md, screenshots/
   README.md
 ```
 
@@ -115,7 +125,7 @@ See [docs/verification.md](docs/verification.md) for the commands and observed o
 ## Limitations and next steps
 
 - Mostly read-only: the only write action is a Deployment restart in `demo-app`; no login; local cluster only (localhost NodePort).
-- The Restart POST is protected by a same-origin `Origin` check and a browser confirmation prompt; the allowed namespace comes from `RESTART_NAMESPACE` (default `demo-app`).
+- The Restart POST checks the target namespace against `RESTART_NAMESPACE` (default `demo-app`) and compares the `Origin` host (with port) to the request `Host` when an `Origin` is sent; requests without an `Origin` header are accepted. The confirmation prompt is client-side only.
 - No logs, CPU/memory metrics or charts yet.
 - Auto-refresh is a meta-refresh (polling); Kubernetes `watch` is future work.
 - Next ideas: metrics-server CPU/memory, container logs, Helm chart, NetworkPolicy, EKS.

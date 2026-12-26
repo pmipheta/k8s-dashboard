@@ -113,7 +113,7 @@ Screenshots: [overview-mobile.png](screenshots/overview-mobile.png), [pods-mobil
 
 ## 8. Verification
 
-- 44 unit tests pass after the theme change.
+- Unit tests pass (54 currently; 44 at the time of the theme change).
 - Image rebuilt and Deployment restarted (rollout successful; new Pod).
 - Screenshots recaptured in the light theme: overview.png, pods.png, pod-detail.png, events.png, overview-mobile.png, pods-mobile.png.
 - Mobile Playwright check: innerWidth 390 and scrollWidth 390 on Overview and Pods.

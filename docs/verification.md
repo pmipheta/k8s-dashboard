@@ -125,7 +125,7 @@ Captured with headless Chrome from `http://localhost:30080`.
 - No CPU/memory metrics, logs, charts or login exist yet. The only write action is the scoped Deployment restart in `demo-app` (section 10).
 ## 8. UI redesign verification (2026-12-25)
 
-- After the ui-ux-pro-max redesign: 44 unit tests pass (`Ran 44 tests in 0.255s — OK`).
+- After the light-theme redesign: 44 unit tests pass (`Ran 44 tests in 0.255s — OK`).
 - Docker image rebuilt, Deployment restarted: rollout successful; Pod `k8s-dashboard-ddf895599-plmbb` 1/1 Running.
 - App-shell HTML confirmed over NodePort (sidebar, inline SVG icons, quick links, "Pods running" card present).
 - Screenshots refreshed (overview.png, pods.png, pod-detail.png) and events.png added.

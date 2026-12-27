@@ -1,6 +1,6 @@
 # UI design — Kubernetes Cluster Dashboard (light theme)
 
-Updated 2026-12-25. The first redesign used a dark OLED palette; the user rejected the dark theme. The current UI is a **light** design system generated with the **ui-ux-pro-max** skill.
+Updated 2026-12-25. The first redesign used a dark OLED palette; the user rejected the dark theme. The current UI is a **light** design system built with documented design guidance.
 
 ## 1. Product reading
 

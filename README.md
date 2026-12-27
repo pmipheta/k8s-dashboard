@@ -1,5 +1,7 @@
 # Kubernetes Cluster Dashboard
 
+[![CI](https://github.com/pmipheta/k8s-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pmipheta/k8s-dashboard/actions/workflows/ci.yml)
+
 A small dashboard that runs inside Kubernetes and shows live cluster state — Pods, Deployments, Services, restarts, Nodes and Events — by reading the Kubernetes API with its own ServiceAccount and cluster-wide read-only RBAC, plus one namespaced `patch` permission. It is read-only except for **one scoped action**: restarting a Deployment in `demo-app`.
 
 ![Overview](docs/screenshots/overview.png)
